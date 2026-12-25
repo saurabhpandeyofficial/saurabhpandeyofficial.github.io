@@ -7,7 +7,9 @@ const N=3;let G=26;
 const ORDER=[0,17,18],IDX=n=>ORDER.indexOf(n);
 // every page is a story in three beats: these are the seconds at which beat two and three begin
 const T1=.6,T2=1.7,B1=q=>S(T1-.25,T1+.75,q),B2=q=>S(T2-.3,T2+.8,q);let R;try{R=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,powerPreference:'high-performance'})}catch(e){}
-if(!R){document.documentElement.classList.add('no3d')}else start();
+// if anything in the 3D fails, the page simply shows without it
+let dead=false;const fail=e=>{dead=true;document.documentElement.classList.add('no3d');if(e)console.error(e)};
+if(!R)fail();else{try{start()}catch(e){fail(e)}setTimeout(()=>{if(!document.body.classList.contains('go'))fail()},25000)}
 
 function start(){
 /* ---------- renderer, light, sky ---------- */
@@ -246,11 +248,11 @@ let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(size,120)
 const film=$('dialog');
 /* ---------- loop: draws only while a 3D box is on screen ---------- */
 let sum=0,cnt=0;
-function step(now){requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(film.open||document.hidden)return;
+function step(now){if(dead)return;requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(film.open||document.hidden)return;
  T0.t+=dt;if(go)T0.k+=dt;const m=look();const was=vis;vis=!!m&&m.f>0;if(was!==vis)setVids();if(!vis){step.p=0;return}
  if(m.j!==act){stages[m.j].append(cv);act=m.j;size();setVids();loadNext()}
  for(let j=0;j<N;j++){if(j!==act||m.f<.05)sc[j]=seen[j]?99:0;else if(m.f>.55&&(sc[j]+=dt)>T2+1)seen[j]=true}
- draw(T0.t,dt,act,m.d);
+ try{draw(T0.t,dt,act,m.d)}catch(e){fail(e);return}
  if(go&&T0.k>1&&step.p){sum+=now-step.p;cnt++;if(cnt===45){const a=sum/45;if(a>21&&q>.5){q*=.82;size()}sum=cnt=0}}step.p=now}
 let loadNext=()=>{};
 size();
@@ -261,4 +263,4 @@ const ready=async()=>{await Promise.race([Promise.all(jobs),new Promise(r=>setTi
  // the films arrive in the background, nearest box first, one at a time
  let busy=false;loadNext=()=>{if(busy||!late.length)return;late.sort((a,b)=>Math.abs(a[0]-act)-Math.abs(b[0]-act));busy=true;late.shift()[1]().then(()=>{busy=false;loadNext()})};loadNext();
  last=performance.now();requestAnimationFrame(step)};
-ready()}
+ready().catch(fail)}
