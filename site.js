@@ -11,10 +11,6 @@
  if('IntersectionObserver'in window){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){if(!v.src){v.src=v.dataset.src}if(!calm){var p=v.play();if(p&&p.catch)p.catch(function(){})}}else if(v.src){v.pause()}})},{rootMargin:'200px 0px'});
   vs.forEach(function(v){io.observe(v)});
-  // soft reveal of blocks
-  var rv=$$('.band h2,.band .lead,.stats,.how,.proj,.feat,.blk,.mtext,.egrid');rv.forEach(function(el){el.classList.add('rv')});
-  var io2=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io2.unobserve(e.target)}})},{rootMargin:'0px 0px -8% 0px'});
-  rv.forEach(function(el){io2.observe(el)});
  }else{vs.forEach(function(v){v.src=v.dataset.src;v.controls=true})}
  if(calm)vs.forEach(function(v){v.controls=true});
 

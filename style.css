@@ -149,3 +149,24 @@ dialog video{width:min(94vw,150vh);max-height:84vh;background:#000;border-radius
 }
 @media (max-height:520px) and (orientation:landscape){.hero-in{padding-top:70px}.hero h1{font-size:40px}.hero-in p{font-size:15px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}#load i{animation:none}}
+
+/* ---------- motion layer ---------- */
+#prog{position:fixed;z-index:20;top:0;left:0;right:0;height:3px;background:var(--gold);transform:scaleX(0);transform-origin:0 50%;pointer-events:none}
+html.fx{scroll-behavior:auto}
+em{font-style:normal;background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:0 88%;background-size:100% .26em;padding:0 .04em}
+.fx em{background:none;padding:0}
+.fx em .w{background-image:linear-gradient(var(--gold),var(--gold));background-repeat:no-repeat;background-position:0 88%;background-size:0% .26em;transition:background-size .7s cubic-bezier(.77,0,.175,1);padding:0 .03em}
+.fx .lit em .w{background-size:100% .26em}
+.fx .lit em .w+.w{transition-delay:.15s}
+.moment em{background-image:linear-gradient(#ffbe3c,#ffbe3c);color:#fff}
+.fx .btn:hover{transform:none}
+.fx .stats{perspective:900px}
+.marq{overflow:hidden;padding:clamp(28px,5vh,56px) 0;background:var(--ink);color:#fff;white-space:nowrap;line-height:1}
+.marq .track{display:inline-block;font-weight:800;font-size:clamp(44px,8vw,128px);letter-spacing:-.03em;will-change:transform}
+.marq .track.alt{display:block;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.55);margin-top:.12em}
+.marq i{font-style:normal;color:var(--gold);font-size:.5em;vertical-align:.25em;margin:0 .25em;-webkit-text-stroke:0}
+.pcard .media{position:relative}
+.feat .media{will-change:clip-path,transform}
+@media (hover:hover) and (pointer:fine){.pcard{transition:transform .5s cubic-bezier(.23,1,.32,1),box-shadow .5s}.pcard:hover{transform:translateY(-6px);box-shadow:0 1px 0 var(--line),0 30px 60px -30px rgba(11,35,88,.45)}}
+@media (max-width:760px){.marq .track{font-size:clamp(40px,13vw,64px)}}
+.stat b .n{display:inline;font-size:inherit;margin:0;line-height:inherit;font-variant-numeric:tabular-nums}
