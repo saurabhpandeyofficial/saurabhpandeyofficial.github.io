@@ -2,12 +2,14 @@ import * as T from './three170.js';
 const $=q=>document.querySelector(q),V=(x,y,z)=>new T.Vector3(x,y,z),TAU=Math.PI*2;
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),S=(a,b,x)=>{const p=cl((x-a)/(b-a));return p*p*(3-2*p)},mix=(a,b,p)=>a+(b-a)*p,hz=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)},out=p=>1-Math.pow(1-cl(p),3),back=(p,k=1.4)=>{p=cl(p)-1;return 1+(k+1)*p*p*p+k*p*p};
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,Q=new URLSearchParams(location.search),test=Q.has('test');
-const secs=[...document.querySelectorAll('section')],N=secs.length;let G=26;
+const N=3;let G=26;
 // scene order: the numbers are the names of the worlds below
-const ORDER=[0,10,11,14,13,12,16,1,15,4,17,3,6,18,7],IDX=n=>ORDER.indexOf(n);
+const ORDER=[0,17,18],IDX=n=>ORDER.indexOf(n);
 // every page is a story in three beats: these are the seconds at which beat two and three begin
 const T1=.6,T2=1.7,B1=q=>S(T1-.25,T1+.75,q),B2=q=>S(T2-.3,T2+.8,q);let R;try{R=new T.WebGLRenderer({canvas:$('canvas'),antialias:true,powerPreference:'high-performance'})}catch(e){}
-if(!R){document.body.className='flat';document.querySelectorAll('[data-src]').forEach(i=>i.src=i.dataset.src)}else start();
+// if anything in the 3D fails, the page simply shows without it
+let dead=false;const fail=e=>{dead=true;document.documentElement.classList.add('no3d');if(e)console.error(e)};
+if(!R)fail();else{try{start()}catch(e){fail(e)}setTimeout(()=>{if(!document.body.classList.contains('go'))fail()},25000)}
 
 function start(){
 /* ---------- renderer, light, sky ---------- */
@@ -220,55 +222,45 @@ const C0=[['#f4f8ff','#8fb4f4'],['#fffaf0','#ffe3bd'],['#ff8a2b','#f4500c'],['#6
 const CA=[[3.7,1.75,5.2,3.95,0,-.125],[0,0,3.9,4.35,.19,-.02],[.7,0,5.6,5.3,0,.125],[0,0,0,4.4,0,0],[0,0,8.2,5.8,0,.125],[.2,0,6.2,4.8,-.215,0],[0,0,6,5.1,.225,0],[0,0,5.6,3.55,.25,0],0,0,[0,0,5.9,3.95,0,.085],[2.6,1.7,6.8,4.4,.235,0],[1,.1,7,4.4,-.225,0],[0,0,6.2,4.3,.24,0],[.4,.2,5,4.8,-.21,-.02],[0,0,6.6,5.3,0,.1],[1,-.2,8.4,4.7,.225,0],[0,0,4.4,6.3,0,.13],[1.2,1.05,9.6,4.9,.235,0]],
  CP=[[4.6,1.6,2.7,4.9,0,-.15],[0,0,3.6,5,0,.13],[.8,0,2.9,6.2,0,.1],[0,0,0,4.2,0,0],[0,0,2.7,8.1,0,.125],[.2,0,3.7,5,0,.13],[0,0,2.8,6.2,0,.16],[0,0,2.7,5.7,0,-.235],0,0,[0,0,3.3,5,0,.12],[2.8,1.6,3.9,6.6,0,.13],[1,0,3.6,6,0,.13],[0,0,3,6.2,0,.14],[.4,.2,3,6.4,0,.165],[0,0,2.6,5.6,0,.13],[1.1,-.4,3.85,6.8,0,.17],[0,0,3.4,5.8,0,.15],[1.4,.8,5.05,7,0,.13]];
 let cam=[];const sc=ORDER.map(()=>0),seen=ORDER.map(()=>calm);
-function size(){W=innerWidth;H=innerHeight;port=W<H*.85;R.setPixelRatio(q*Math.min(devicePixelRatio||1,port?1.75:1.6));R.setSize(W,H,false);px=R.getPixelRatio()*H/900;const tn=Math.tan(18*Math.PI/180);cam=ORDER.map(n=>(port?CP:CA)[n]).map(([y,l,w,h,x,sy])=>[y,l,Math.max(w/(tn*W/H),h/tn),x,sy]);sky.asp.value=W/H;G=port?34:26;wo.forEach((w,i)=>w.g.position.z=-i*G)}
-let q=1,at=0,mid=0,pos=0,drag=0,go=false,t0=0,last=0,shown=-1,lockT=0;const T0={t:0,k:0};
+// the 3D only lives in a few boxes on the page; one canvas moves to whichever box you are looking at
+const cv=$('canvas'),stages=[...document.querySelectorAll('.stage')].sort((a,b)=>IDX(+a.dataset.w)-IDX(+b.dataset.w));
+let q=1,act=0,go=false,last=0,vis=false;const T0={t:0,k:0};
+function size(){const st=stages[act];W=Math.max(1,st.clientWidth);H=Math.max(1,st.clientHeight);port=W<H*.85;R.setPixelRatio(q*Math.min(devicePixelRatio||1,port?1.75:1.6));R.setSize(W,H,false);px=R.getPixelRatio()*H/900;const tn=Math.tan(18*Math.PI/180);
+ cam=ORDER.map(n=>(port?CP:CA)[n]).map(([y,l,w,h,x,sy],j)=>{const sp=stages[j].classList.contains('split');return[y,l,Math.max(w/(tn*W/H),h/tn),sp?0:x,sp?0:sy]});sky.asp.value=W/H;wo.forEach((w,i)=>w.g.position.z=-i*G)}
 const ray=new T.Raycaster,flr=new T.Plane(V(0,1,0),0);
-function draw(t,dt){
- const i=cl(Math.floor(pos),0,N-2),f=cl(pos-i,0,1),A=cam[i],B=cam[i+1],e=f,b=Math.sin(f*Math.PI);
- ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*5));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*5));
- const z=mix(-i*G+A[2],-(i+1)*G+B[2],e),sw=i%2?-1:1;
- c.fov=36+22*b*b;c.position.set(sw*b*1.6+Math.sin(t*.4)*.06+ptr.x*.25*(1-b),mix(A[0],B[0],S(0,.8,f))+b*b*.5+Math.sin(t*.55)*.05-ptr.y*.15*(1-b),z);
- const ly=mix(A[1],B[1],f),D=mix(A[2],B[2],f);c.up.set(Math.sin(sw*b*b*.22),Math.cos(sw*b*b*.22),0);c.lookAt(sw*b*.5,ly,z-D);
- const sx=mix(A[3],B[3],S(.1,.9,f))*(1-b*b*.9),sy=mix(A[4],B[4],S(.1,.9,f))*(1-b*b*.9);c.aspect=W/H;c.setViewOffset(W,H,-sx*W,sy*H,W,H);c.updateMatrixWorld();
- sky.a0.value.copy(C[i][0]);sky.a1.value.copy(C[i][1]);sky.b0.value.copy(C[i+1][0]);sky.b1.value.copy(C[i+1][1]);sky.r.value=f<=.0005?0:f>=.9995?9:S(.12,.78,f)*2.3;sky.c.value.set(.5+sx,.5+sy);
- s.fog.color.copy(fogC[i]).lerp(fogC[i+1],S(.2,.6,f));
- const n=f<.5?i:i+1;L.target.position.set(0,0,-n*G);L.position.set(-6,13,-n*G+8);
- wo.forEach((w,j)=>{const d=pos-j,on=d>-.92&&d<.86;w.g.visible=on;if(on)w.up(d>0?d*.42:d,t,j?9:T0.k,sc[j])});
- for(const v of vids){const on=Math.abs(pos-v.i)<.75;if(on!==v.on){v.on=on;on?v.v.play().catch(()=>{}):v.v.pause()}}
+function draw(t,dt,j,d){
+ const A=cam[j];ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*5));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*5));
+ c.fov=36;c.position.set(Math.sin(t*.4)*.06+ptr.x*.25,A[0]+Math.sin(t*.55)*.05-ptr.y*.15,-j*G+A[2]);c.up.set(0,1,0);c.lookAt(0,A[1],-j*G);
+ c.aspect=W/H;c.setViewOffset(W,H,-A[3]*W,A[4]*H,W,H);c.updateMatrixWorld();
+ sky.a0.value.copy(C[j][0]);sky.a1.value.copy(C[j][1]);sky.b0.value.copy(C[j][0]);sky.b1.value.copy(C[j][1]);sky.r.value=0;sky.c.value.set(.5+A[3],.5+A[4]);
+ s.fog.color.copy(fogC[j]);L.target.position.set(0,0,-j*G);L.position.set(-6,13,-j*G+8);
+ wo.forEach((w,i)=>{w.g.visible=i===j;if(i===j)w.up(d>0?d*.42:d,t,i?9:T0.k,sc[i])});
  R.clear();R.render(skyS,c);R.render(s,c);
 }
-/* ---------- one scroll, one scene ---------- */
-const ink=secs.map(x=>x.dataset.ink),bar=$('#bar');
-secs.forEach((x,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',x.querySelector('h1,h2').textContent);b.onclick=()=>to(i);bar.append(b);const nb=x.querySelector('.nx');if(nb)nb.onclick=()=>to(i+1);x.querySelectorAll('h1,h2').forEach(h=>{let k=0;const w=h.textContent.trim().split(' ');h.setAttribute('aria-label',h.textContent.trim());h.innerHTML=w.map(a=>`<span class="m" aria-hidden="true"><span style="--k:${k++}">${a}</span></span>`).join(' ');})});
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>to(IDX(+b.dataset.go)));
-const CH=[1,5,7],chs=[...document.querySelectorAll('#ch button')];chs.forEach((b,j)=>b.onclick=()=>to(CH[j]));
-function show(i){if(i===shown)return;shown=i;secs.forEach((x,j)=>{x.classList.toggle('on',j===i);x.inert=j!==i;if(i>=0&&j<3)chs[j].className=i>=CH[j]&&i<(CH[j+1]||N-1)?'on':'';if(i>=0)bar.children[j].className=j<=i?'on':''});document.body.style.setProperty('--ink',ink[at])}
-function to(i){i=cl(i,0,N-1);if(!go||i===at)return;at=i;if(calm){$('canvas').style.opacity=0;setTimeout(()=>{pos=mid=at;$('canvas').style.opacity=1},260)}}
-let wa=0,wl=0,wm=0;addEventListener('wheel',e=>{if(film.open)return;e.preventDefault();const n=e.timeStamp||performance.now(),d=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY*(e.deltaMode?30:1):e.deltaX,a=Math.abs(d);if(n-wl>160){wa=0;wm=0}const fresh=n-wl>160||a>wm*1.6+12;wl=n;wm=wm*.86+a*.14;if(n-lockT<820||(n-lockT<1700&&!fresh))return;wa+=d;if(Math.abs(wa)>24){lockT=n;to(at+Math.sign(wa));wa=0}},{passive:false});
-addEventListener('keydown',e=>{if(film.open||e.target.closest('a,button')&&(e.key===' '||e.key==='Enter'))return;const k={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];if(k){e.preventDefault();if(!e.repeat)to(at+k)}else if(e.key==='Home')to(0);else if(e.key==='End')to(N-1)});
-let ty=null;addEventListener('touchstart',e=>{if(!film.open)ty=e.touches[0].clientY},{passive:true});addEventListener('touchmove',e=>{if(ty===null||film.open)return;e.preventDefault();drag=cl((ty-e.touches[0].clientY)/H*.22,at?-.09:-.01,at<N-1?.09:.01)},{passive:false});
-const end=e=>{if(ty===null)return;const d=ty-e.changedTouches[0].clientY;ty=null;drag=0;if(Math.abs(d)>34)to(at+Math.sign(d))};addEventListener('touchend',end);addEventListener('touchcancel',()=>{ty=null;drag=0});
-addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ptr.tx=e.clientX/W*2-1;ptr.ty=e.clientY/H*2-1;hover(e.clientX,e.clientY)});addEventListener('pointerdown',e=>hover(e.clientX,e.clientY));
-function hover(x,y){if(pos>.1)return;ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),c);if(!ray.ray.intersectPlane(flr,ptr.g))ptr.g.set(99,0,99);else ptr.g.z-=.6}
-addEventListener('resize',()=>{size()});
-/* ---------- film ---------- */
-const film=$('dialog'),fv=film.querySelector('video'); let SRC='';
-document.querySelectorAll('.play').forEach(b=>b.onclick=()=>{film.showModal();const nu=b.dataset.film||'film/launch-film.mp4';if(nu!==SRC){SRC=nu;fv.src=SRC;fv.onerror=()=>{fv.onerror=null;fetch(SRC).then(r=>r.blob()).then(b=>{fv.src=URL.createObjectURL(b);fv.play()})}}fv.play().catch(()=>{})});film.addEventListener('close',()=>fv.pause());film.querySelector('.x').onclick=()=>film.close();
-/* ---------- loop: time based, quality steps down before smoothness does ---------- */
+// how far the box is into the screen: below = coming in (d<0), above = leaving (d>0)
+function look(){const vh=innerHeight;let j=-1,ba=0,rr=null;stages.forEach((st,i)=>{const r=st.getBoundingClientRect(),v=Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0));if(v>ba){ba=v;j=i;rr=r}});
+ if(j<0)return null;const rest=Math.max(0,(vh-rr.height)/2),d=rr.top>rest?-.86*cl((rr.top-rest)/(vh-rest||1)):.86*cl((rest-rr.top)/rr.height)*.8;return{j,d,f:ba/Math.max(1,Math.min(rr.height,vh))}}
+function setVids(){for(const v of vids){const on=go&&vis&&v.i===act;if(on!==v.on){v.on=on;on?v.v.play().catch(()=>{}):v.v.pause()}}}
+addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=cv.getBoundingClientRect();ptr.tx=cl((e.clientX-r.left)/r.width*2-1,-1.3,1.3);ptr.ty=cl((e.clientY-r.top)/r.height*2-1,-1.3,1.3);if(act===0)hover(e.clientX-r.left,e.clientY-r.top)},{passive:true});
+addEventListener('pointerdown',e=>{if(act!==0)return;const r=cv.getBoundingClientRect();hover(e.clientX-r.left,e.clientY-r.top)},{passive:true});
+function hover(x,y){ray.setFromCamera(new T.Vector2(x/W*2-1,1-y/H*2),c);if(!ray.ray.intersectPlane(flr,ptr.g))ptr.g.set(99,0,99);else ptr.g.z-=.6}
+let rw=0;addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(size,120)});
+const film=$('dialog');
+/* ---------- loop: draws only while a 3D box is on screen ---------- */
 let sum=0,cnt=0;
-function step(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(film.open||document.hidden){requestAnimationFrame(step);return}
- T0.t+=dt;if(go)T0.k+=dt;const n=4,h=dt/n,tg=at+drag;for(let k=0;k<n;k++){mid+=(tg-mid)*(1-Math.exp(-h*5.2));pos+=(mid-pos)*(1-Math.exp(-h*5.2))}if(Math.abs(tg-pos)<.0004&&Math.abs(tg-mid)<.0004)pos=mid=tg;
- if(go)show(Math.abs(at-pos)<.3?at:-1);
- if(go)for(let j=0;j<N;j++){const a=Math.abs(pos-j);if(a>.6)sc[j]=seen[j]?99:0;else if(a<.22&&(sc[j]+=dt)>T2+1)seen[j]=true}
- draw(T0.t,dt);
- if(go&&T0.k>1){sum+=now-(step.p||now);cnt++;if(cnt===45){const a=sum/45;if(a>21&&q>.5){q*=.82;size()}sum=cnt=0}}step.p=now;requestAnimationFrame(step)}
+function step(now){if(dead)return;requestAnimationFrame(step);const dt=Math.min(.05,(now-last)/1000||0);last=now;if(film.open||document.hidden)return;
+ T0.t+=dt;if(go)T0.k+=dt;const m=look();const was=vis;vis=!!m&&m.f>0;if(was!==vis)setVids();if(!vis){step.p=0;return}
+ if(m.j!==act){stages[m.j].append(cv);act=m.j;size();setVids();loadNext()}
+ for(let j=0;j<N;j++){if(j!==act||m.f<.05)sc[j]=seen[j]?99:0;else if(m.f>.55&&(sc[j]+=dt)>T2+1)seen[j]=true}
+ try{draw(T0.t,dt,act,m.d)}catch(e){fail(e);return}
+ if(go&&T0.k>1&&step.p){sum+=now-step.p;cnt++;if(cnt===45){const a=sum/45;if(a>21&&q>.5){q*=.82;size()}sum=cnt=0}}step.p=now}
+let loadNext=()=>{};
 size();
 const ready=async()=>{await Promise.race([Promise.all(jobs),new Promise(r=>setTimeout(r,12000))]);
- // build every program and upload every picture now, so nothing stalls in the middle of a move
- wo.forEach(w=>w.g.visible=true);await(R.compileAsync?R.compileAsync(s,c).catch(()=>{}):0);const sv_=pos;sc.fill(99);for(let j=0;j<N;j++){pos=j;draw(0,0)}sc.fill(calm?99:0);pos=sv_;
+ // build every program and upload every picture now, so nothing stalls later
+ wo.forEach(w=>w.g.visible=true);await(R.compileAsync?R.compileAsync(s,c).catch(()=>{}):0);sc.fill(99);for(let j=0;j<N;j++)draw(0,0,j,0);sc.fill(0);for(let j=0;j<N;j++)if(seen[j])sc[j]=99;
  go=true;document.body.classList.add('go');
- // the films arrive in the background, nearest scene first, two at a time
- {const next=()=>{if(!late.length)return;late.sort((a,b)=>Math.abs(a[0]-at)-Math.abs(b[0]-at));late.shift()[1]().then(next)};next();next()}
- if(test){window.shot=(p,t=3,k=5,q=99)=>{sc.fill(q);pos=p;at=Math.round(p);T0.k=k;for(let i=0;i<40;i++)wo.forEach((w,j)=>{const d=p-j;if(d>-.92&&d<.86)w.up(d>0?d*.42:d,t-2+i*.05,k,q)});draw(t,.04);const i=Math.round(p);shown=-2;show(Math.abs(p-i)<.3?i:-1)};window.st={wo,vids};window.api={to,ORDER,get:()=>[at,pos,q],info:()=>({...R.info.render})};if(!Q.has('run'))return}
+ // the films arrive in the background, nearest box first, one at a time
+ let busy=false;loadNext=()=>{if(busy||!late.length)return;late.sort((a,b)=>Math.abs(a[0]-act)-Math.abs(b[0]-act));busy=true;late.shift()[1]().then(()=>{busy=false;loadNext()})};loadNext();
  last=performance.now();requestAnimationFrame(step)};
-ready()}
+ready().catch(fail)}

@@ -28,7 +28,7 @@
  // films open in a player
  var film=$('dialog'),fv=$('video',film),SRC='';
  $$('.play').forEach(function(b){b.addEventListener('click',function(){
-  film.showModal();var nu=b.dataset.film||'../film/launch-film.mp4';
+  film.showModal();var nu=b.dataset.film||'film/launch-film.mp4';
   if(nu!==SRC){SRC=nu;fv.src=SRC}
   var p=fv.play();if(p&&p.catch)p.catch(function(){})})});
  film.addEventListener('close',function(){fv.pause()});$('.x',film).addEventListener('click',function(){film.close()});
