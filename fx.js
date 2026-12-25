@@ -9,11 +9,32 @@
 
  // smooth scroll
  if(window.Lenis){
-  var lenis=new Lenis({duration:1.15,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t))},anchors:{offset:-64}});
+  var lenis=window.lenis=new Lenis({duration:1.15,easing:function(t){return Math.min(1,1.001-Math.pow(2,-10*t))},anchors:{offset:-64}});
   lenis.on('scroll',ST.update);g.ticker.add(function(t){lenis.raf(t*1000)});g.ticker.lagSmoothing(0);
   document.querySelector('dialog').addEventListener('close',function(){lenis.start()});
   $$('.play').forEach(function(b){b.addEventListener('click',function(){lenis.stop()})});
  }
+
+ // cinema intro, once per visit
+ var seen=false;try{seen=sessionStorage.getItem('sp-intro')==='1';sessionStorage.setItem('sp-intro','1')}catch(e){}
+ var intro=document.getElementById('intro'),IN=0;
+ if(intro&&!seen){IN=1.55;intro.style.animation='none';if(window.lenis)lenis.stop();
+  var nm=intro.querySelectorAll('.in-name span');
+  g.timeline({onComplete:function(){intro.remove();if(window.lenis)lenis.start()}})
+   .from(nm,{yPercent:120,opacity:0,duration:.8,ease:'expo.out',stagger:.12})
+   .from('.in-sub',{opacity:0,y:10,duration:.5,ease:'power2.out'},'-=.4')
+   .to('.in-bar',{scaleX:1,duration:.7,ease:'power2.inOut'},'-=.35')
+   .to(intro,{yPercent:-100,duration:.9,ease:'expo.inOut'},'+=.05')
+   .to(nm,{yPercent:-60,opacity:0,duration:.6,ease:'power2.in',stagger:.05},'<');
+ }else if(intro)intro.remove();
+
+ // the gold word under the heading keeps changing
+ var rw=[].slice.call(document.querySelectorAll('.rw b')),ri=0;
+ if(rw.length){rw[0].classList.add('on');setInterval(function(){var a=rw[ri];a.classList.remove('on');a.classList.add('off');ri=(ri+1)%rw.length;var b=rw[ri];b.classList.remove('off');void b.offsetWidth;b.classList.add('on');setTimeout(function(){a.classList.remove('off')},700)},2200)}
+
+ // soft gold light follows the pointer on the first screen
+ var hero=document.querySelector('.hero');
+ if(matchMedia('(hover:hover) and (pointer:fine)').matches)hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px')});
 
  // gold line at the top that fills as you read
  g.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:.3}});
@@ -25,20 +46,21 @@
    var hero=h.tagName==='H1';
    if(!window.SplitText){g.from(h,{y:30,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 88%'}});return}
    SplitText.create(h,{type:'lines,words',mask:'lines',wordsClass:'w',autoSplit:true,onSplit:function(s){
-    return g.from(s.words,{yPercent:115,rotate:hero?0:5,transformOrigin:'0% 100%',duration:hero?1.1:.95,ease:'expo.out',stagger:hero?.07:.045,delay:hero?.25:0,
+    return g.from(s.words,{yPercent:115,rotate:hero?0:5,transformOrigin:'0% 100%',duration:hero?1.1:.95,ease:'expo.out',stagger:hero?.07:.045,delay:hero?IN+.15:0,
      scrollTrigger:hero?null:{trigger:h,start:'top 88%',once:true},onComplete:function(){h.classList.add('lit')}})}});
   });
   ST.refresh();
  });
 
  // first screen: text drifts up and fades as the page moves on
- g.to('.hero-in',{yPercent:-35,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 25%',scrub:true}});
+ g.to('.hero-in',{scale:1.45,yPercent:-12,opacity:0,filter:'blur(8px)',ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom 30%',scrub:true}});
+ g.to('.scrollcue',{opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'15% top',scrub:true}});
  g.to('.hero-cta',{y:-60,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'5% top',end:'45% top',scrub:true}});
- g.from('.hero-in p,.hero-cta .btn',{y:24,opacity:0,duration:1,ease:'power3.out',delay:.7,stagger:.12});
+ g.from('.hero .eyebrow,.rot,.hero .sub,.hero-cta .btn,.scrollcue',{y:24,opacity:0,duration:1,ease:'power3.out',delay:IN+.55,stagger:.1});
 
  // small blocks rise into place
  function rise(sel,o){$$(sel).forEach(function(el){g.from(el,Object.assign({y:46,opacity:0,duration:1,ease:'power3.out',scrollTrigger:{trigger:el,start:'top 90%',once:true}},o||{}))})}
- rise('.kicker,.lead,.blk>p,.mtext p,.mtext .btn,.end p,.end .row,.feat p');
+ rise('.band .kicker,.moment .kicker,.end .kicker,.lead,.blk>p,.mtext p,.mtext .btn,.end p,.end .row,.feat p');
 
  // numbers count up
  $$('.stat b').forEach(function(b){
@@ -81,8 +103,12 @@
  // 3D boxes grow open as they come in
  $$('.stage.split').forEach(function(s){g.fromTo(s,{scale:.84,borderRadius:'60px'},{scale:1,borderRadius:'28px',ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'top 30%',scrub:.5}})});
 
- // the end: photo rises from below
+ // the end: photo rises into its light, the big name comes up from the floor
  g.from('.me img',{yPercent:30,opacity:0,ease:'none',scrollTrigger:{trigger:'.end',start:'top bottom',end:'top 25%',scrub:.6}});
+ g.from('.me .halo',{scale:.4,opacity:0,ease:'none',scrollTrigger:{trigger:'.end',start:'top 80%',end:'top 20%',scrub:.6}});
+ g.from('.talk',{scale:.3,rotate:-120,opacity:0,duration:1.2,ease:'back.out(1.6)',scrollTrigger:{trigger:'.end',start:'top 60%',once:true}});
+ g.fromTo('.bigname span',{yPercent:70,scale:.92},{yPercent:8,scale:1,ease:'none',scrollTrigger:{trigger:'.bigname',start:'top bottom',end:'bottom bottom',scrub:.6}});
+ g.from('.end .glow',{opacity:0,ease:'none',scrollTrigger:{trigger:'.end',start:'top bottom',end:'top 30%',scrub:true}});
 
  // buttons lean toward the pointer a little
  if(matchMedia('(hover:hover) and (pointer:fine)').matches)$$('.btn').forEach(function(b){

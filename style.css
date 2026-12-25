@@ -170,3 +170,62 @@ em{font-style:normal;background-image:linear-gradient(var(--gold),var(--gold));b
 @media (hover:hover) and (pointer:fine){.pcard{transition:transform .5s cubic-bezier(.23,1,.32,1),box-shadow .5s}.pcard:hover{transform:translateY(-6px);box-shadow:0 1px 0 var(--line),0 30px 60px -30px rgba(11,35,88,.45)}}
 @media (max-width:760px){.marq .track{font-size:clamp(40px,13vw,64px)}}
 .stat b .n{display:inline;font-size:inherit;margin:0;line-height:inherit;font-variant-numeric:tabular-nums}
+
+/* ---------- bold opening ---------- */
+#intro{position:fixed;inset:0;z-index:50;background:#050507;color:#ffbe3c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;animation:introAuto .6s 4.5s forwards}
+#intro .in-name{font-weight:900;font-size:clamp(44px,10vw,150px);letter-spacing:-.04em;line-height:.9;text-align:center}
+#intro .in-name span{display:inline-block}
+#intro .in-sub{color:rgba(255,255,255,.6);font-weight:600;letter-spacing:.3em;text-transform:uppercase;font-size:clamp(11px,1.1vw,14px)}
+#intro .in-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#ffbe3c;transform:scaleX(0);transform-origin:0 50%}
+@keyframes introAuto{to{opacity:0;visibility:hidden}}
+html:not(.fx) #intro,.seen #intro{display:none}
+
+.hero{background:radial-gradient(120% 80% at 50% 0%,#1d3a80 0%,#08112b 55%,#03081a 100%);color:#fff}
+.hero::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;opacity:.09;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.hero .spot{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(420px circle at var(--mx,50%) var(--my,30%),rgba(255,190,60,.16),transparent 60%)}
+.hero-in,.hero-cta,.scrollcue{z-index:3}
+.hero .eyebrow{font-size:13px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:#ffbe3c;margin:0 auto 18px;max-width:none}
+.hero h1{color:#fff;text-shadow:0 6px 40px rgba(0,0,0,.35)}
+.hero em .w,.hero em{color:#fff}
+.rot{margin-top:18px;font-weight:800;font-size:clamp(22px,2.6vw,38px);letter-spacing:-.02em;color:rgba(255,255,255,.75)}
+.rw{position:relative;display:inline-grid;vertical-align:bottom;overflow:hidden;color:#ffbe3c;text-align:left;padding-bottom:.08em}
+.rw b{grid-area:1/1;font-weight:800;transform:translateY(110%);opacity:0}
+.rw b.on{transform:none;opacity:1;transition:transform .7s cubic-bezier(.23,1,.32,1),opacity .4s}
+.rw b.off{transform:translateY(-110%);opacity:0;transition:transform .6s cubic-bezier(.77,0,.175,1),opacity .4s}
+html:not(.fx) .rw b:first-child{transform:none;opacity:1}
+.hero .sub{color:rgba(255,255,255,.82);max-width:40em;margin:18px auto 0}
+.hero-in a{text-decoration-color:rgba(255,190,60,.6)}
+.btn.gold{background:#ffbe3c;color:#0b1430}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.scrollcue{position:absolute;right:var(--pad);bottom:clamp(26px,5vh,50px);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.6)}
+.scrollcue i{width:1.5px;height:48px;background:linear-gradient(#ffbe3c,transparent);animation:cue 1.8s infinite cubic-bezier(.77,0,.175,1);transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+header:not(.solid){color:#fff}
+header:not(.solid) .mail{background:#ffbe3c;color:#0b1430}
+@media (max-width:760px){.scrollcue{display:none}.hero .eyebrow{font-size:11px;letter-spacing:.2em}.rot{font-size:clamp(20px,6vw,28px)}}
+
+/* ---------- bold ending ---------- */
+.end{position:relative;background:#060509;color:#fff;padding-top:clamp(90px,14vh,160px);overflow:hidden}
+.end .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 25% 60%,rgba(255,190,60,.18),transparent 70%),radial-gradient(50% 40% at 85% 20%,rgba(60,100,255,.16),transparent 70%)}
+.end .kicker{color:#ffbe3c;opacity:1}
+.end h2{font-size:clamp(60px,11vw,190px);line-height:.92;color:#fff}
+.end em,.end em .w{color:#ffbe3c}
+.fx .end em .w,.end em{background-image:none}
+.end p{color:rgba(255,255,255,.8)}
+.end .ad{color:rgba(255,255,255,.55)}
+.egrid{position:relative}@media (min-width:761px){.egrid{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}}
+.me{position:relative}
+.me .halo{position:absolute;left:50%;top:45%;width:115%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,190,60,.55),rgba(255,190,60,.08) 45%,transparent 68%);filter:blur(6px)}
+.me img{position:relative}
+.talk{position:absolute;right:var(--pad);top:-40px;width:clamp(120px,12vw,170px);aspect-ratio:1;display:grid;place-items:center;color:#ffbe3c;text-decoration:none}
+.talk svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite;fill:currentColor;font:700 15px Schibsted,sans-serif}
+.talk span{width:44%;aspect-ratio:1;border-radius:50%;background:#ffbe3c;color:#0b1430;display:grid;place-items:center;font-size:28px;font-weight:800;transition:transform .4s cubic-bezier(.23,1,.32,1)}
+.talk:hover span{transform:scale(1.12) rotate(-45deg)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bigname{position:relative;overflow:hidden;line-height:.8;margin-top:clamp(20px,4vh,50px)}
+.bigname span{display:block;text-align:center;font-weight:900;font-size:20.5vw;letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px rgba(255,190,60,.55);background:linear-gradient(180deg,rgba(255,190,60,.35),transparent 85%);-webkit-background-clip:text;background-clip:text;transform:translateY(8%)}
+footer{background:#060509;border-top:1px solid rgba(255,255,255,.08)}
+@media (max-width:760px){.talk{position:relative;right:auto;top:auto;margin:10px auto 0;width:130px;order:3}.end h2{font-size:clamp(56px,17vw,96px)}.egrid>.etext{padding-bottom:20px}}
+@media (prefers-reduced-motion:reduce){.talk svg,.scrollcue i{animation:none}}
+.etext{padding-bottom:clamp(60px,10vh,110px)}
+@media (max-width:760px){.etext{order:-2;padding-bottom:10px}.talk{order:-1}}
