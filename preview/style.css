@@ -169,3 +169,4 @@ em{font-style:normal;background-image:linear-gradient(var(--gold),var(--gold));b
 .feat .media{will-change:clip-path,transform}
 @media (hover:hover) and (pointer:fine){.pcard{transition:transform .5s cubic-bezier(.23,1,.32,1),box-shadow .5s}.pcard:hover{transform:translateY(-6px);box-shadow:0 1px 0 var(--line),0 30px 60px -30px rgba(11,35,88,.45)}}
 @media (max-width:760px){.marq .track{font-size:clamp(40px,13vw,64px)}}
+.stat b .n{display:inline;font-size:inherit;margin:0;line-height:inherit;font-variant-numeric:tabular-nums}
