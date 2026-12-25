@@ -26,8 +26,8 @@ em{font-style:normal;color:var(--gold)}
 
 /* metallic movie-title type: dark glyph + extrusion below, gold face on top, shine sweep */
 .metal{position:relative;display:inline-block;font-family:var(--disp);text-transform:uppercase;color:#3d1e06;text-shadow:0 1px 0 #5c300b,0 2px 0 #4f290a,0 3px 0 #432208,0 4px 0 #371b06,0 5px 0 #2b1504,0 6px 0 #200f03,0 7px 0 #160a02,0 18px 28px rgba(0,0,0,.85),0 0 60px rgba(255,110,40,.3)}
-.metal::before,.metal::after{content:attr(data-text);position:absolute;inset:0;color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;pointer-events:none}
-.metal::before{background:var(--metal)}
+.metal::before,.metal::after{content:attr(data-text);content:attr(data-text)/"";position:absolute;inset:0;color:transparent;text-shadow:none;-webkit-background-clip:text;background-clip:text;pointer-events:none}
+.metal::before{background-image:var(--metal);-webkit-background-clip:text;background-clip:text}
 .metal::after{background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.9) 49%,transparent 58%) no-repeat;background-size:300% 100%;background-position:120% 0;-webkit-background-clip:text;background-clip:text;animation:shine 6s 2s infinite}
 @keyframes shine{0%,60%{background-position:120% 0}100%{background-position:-20% 0}}
 
