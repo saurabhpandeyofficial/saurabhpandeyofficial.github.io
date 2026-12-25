@@ -24,7 +24,7 @@
   heads.forEach(function(h){
    var hero=h.tagName==='H1';
    if(!window.SplitText){g.from(h,{y:30,opacity:0,duration:.9,ease:'power3.out',scrollTrigger:{trigger:h,start:'top 88%'}});return}
-   SplitText.create(h,{type:'lines,words',mask:'lines',autoSplit:true,onSplit:function(s){
+   SplitText.create(h,{type:'lines,words',mask:'lines',wordsClass:'w',autoSplit:true,onSplit:function(s){
     return g.from(s.words,{yPercent:115,rotate:hero?0:5,transformOrigin:'0% 100%',duration:hero?1.1:.95,ease:'expo.out',stagger:hero?.07:.045,delay:hero?.25:0,
      scrollTrigger:hero?null:{trigger:h,start:'top 88%',once:true},onComplete:function(){h.classList.add('lit')}})}});
   });
